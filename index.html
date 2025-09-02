@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fixed Deposit Calculator by Zamai Banje</title>
+  <style>
+    :root {
+      --primary: #667eea;
+      --primary-dark: #5a67d8;
+      --secondary: #764ba2;
+      --accent: #f093fb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.6;
+      color: var(--gray-800);
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 1rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      padding: 2rem 0;
+    }
+
+    .header {
+      grid-column: 1 / -1;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.125rem);
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 400;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--shadow-xl);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gray-800);
+    }
+
+    .card-icon {
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.875rem;
+    }
+
+    .input-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .input-field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .required {
+      color: var(--danger);
+    }
+
+    input {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      border: 2px solid var(--gray-200);
+      border-radius: 12px;
+      font-size: 1rem;
+      background: var(--gray-50);
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      background: white;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      transform: translateY(-1px);
+    }
+
+    input:hover {
+      border-color: var(--gray-300);
+    }
+
+    .help-text {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+      margin-top: 0.25rem;
+      font-style: italic;
+    }
+
+    .kpi {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--gray-100);
+      transition: all 0.2s ease;
+    }
+
+    .kpi:last-child {
+      border-bottom: none;
+    }
+
+    .kpi:hover {
+      background: var(--gray-50);
+      margin: 0 -1rem;
+      padding: 1rem;
+      border-radius: 8px;
+    }
+
+    .kpi-label {
+      color: var(--gray-600);
+      font-weight: 500;
+      font-size: 0.875rem;
+    }
+
+    .kpi-value {
+      font-weight: 700;
+      color: var(--gray-900);
+      font-size: 1.125rem;
+    }
+
+    .kpi-value.currency {
+      color: var(--success);
+    }
+
+    .kpi-value.date {
+      color: var(--primary);
+    }
+
+    .muted {
+      color: var(--gray-500);
+      font-weight: 400;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      font-weight: 600;
+      font-size: 0.875rem;
+      box-shadow: var(--shadow);
+    }
+
+    .note {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+      background: var(--gray-100);
+      padding: 0.75rem;
+      border-radius: 8px;
+      border-left: 3px solid var(--primary);
+      margin-top: 1rem;
+    }
+
+    .footer {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.875rem;
+      margin-top: 2rem;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    /* Mobile Responsive Design */
+    @media (max-width: 768px) {
+      body {
+        padding: 0.5rem;
+      }
+
+      .container {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        padding: 1rem 0;
+      }
+
+      .card {
+        padding: 1.5rem;
+        border-radius: 16px;
+      }
+
+      .input-row {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+
+      .subtitle {
+        font-size: 1rem;
+      }
+
+      .kpi {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+        padding: 0.75rem 0;
+      }
+
+      .kpi-value {
+        font-size: 1rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        gap: 1rem;
+      }
+
+      .card {
+        padding: 1rem;
+        border-radius: 12px;
+      }
+
+      .card-title {
+        font-size: 1.125rem;
+        margin-bottom: 1rem;
+      }
+
+      input {
+        padding: 0.75rem;
+        font-size: 0.875rem;
+      }
+
+      .kpi {
+        padding: 0.5rem 0;
+      }
+    }
+
+    /* Animation for smooth transitions */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      animation: fadeInUp 0.6s ease-out;
+    }
+
+    .card:nth-child(2) { animation-delay: 0.1s; }
+    .card:nth-child(3) { animation-delay: 0.2s; }
+    .card:nth-child(4) { animation-delay: 0.3s; }
+    .card:nth-child(5) { animation-delay: 0.4s; }
+
+    /* Loading state */
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    /* Success animation */
+    @keyframes successPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .success-animation {
+      animation: successPulse 0.3s ease-in-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Fixed Deposit Calculator</h1>
+      <p class="subtitle">Professional financial calculator with real-time calculations. Enter your investment details and see instant results.</p>
+        </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="card-icon">💰</div>
+        Investment Parameters
+      </div>
+      <div class="input-group">
+        <div class="input-row">
+          <div class="input-field">
+            <label for="principal">Principal Amount (₦) <span class="required">*</span></label>
+            <input type="number" id="principal" placeholder="e.g. 1,000,000" value="1000000" min="0" step="1">
+            <div class="help-text">Amount you plan to invest</div>
+          </div>
+          <div class="input-field">
+            <label for="rate">Interest Rate (% p.a.) <span class="required">*</span></label>
+            <input type="number" id="rate" placeholder="e.g. 17" value="17" min="0" step="0.01">
+            <div class="help-text">Annual interest rate as percentage</div>
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="input-field">
+            <label for="days">Duration (days) <span class="required">*</span></label>
+            <input type="number" id="days" placeholder="e.g. 30" value="30" min="1" step="1">
+            <div class="help-text">Investment period in days</div>
+          </div>
+          <div class="input-field">
+            <label for="valueDate">Value Date <span class="required">*</span></label>
+          <input type="date" id="valueDate">
+            <div class="help-text">Start date of investment</div>
+          </div>
+        </div>
+      </div>
+      <div class="note">
+        💡 All fields marked with * are required. Results update automatically as you type.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="card-icon">📊</div>
+        Calculation Results
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Gross Interest</div>
+        <div class="kpi-value currency" id="grossInterest">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Withholding Tax (10%)</div>
+        <div class="kpi-value currency" id="wht">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Net Interest</div>
+        <div class="kpi-value currency" id="netInterest">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Maturity Date</div>
+        <div class="kpi-value date" id="maturityDate">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Total Maturity Value</div>
+        <div class="kpi-value currency" id="maturityValue">—</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="card-icon">🧮</div>
+        Formula Reference
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Gross Interest</div>
+        <div class="kpi-value muted">(days ÷ 365) × rate × principal</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Withholding Tax</div>
+        <div class="kpi-value muted">10% × Gross Interest</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Net Interest</div>
+        <div class="kpi-value muted">Gross Interest − WHT</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Maturity Date</div>
+        <div class="kpi-value muted">Value Date + Duration</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Maturity Value</div>
+        <div class="kpi-value muted">Principal + Net Interest</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="pill">🚀</div>
+      <p>Built for professional financial analysis • Works offline • Real-time calculations</p>
+    </div>
+  </div>
+
+  <script>
+    // Enhanced number formatting with better locale support
+    const NGN = new Intl.NumberFormat('en-NG', { 
+      style: 'currency', 
+      currency: 'NGN', 
+      maximumFractionDigits: 2,
+      minimumFractionDigits: 2
+    });
+    
+    const fmt = (n) => NGN.format(isFinite(n) ? n : 0);
+    const fmtDate = (d) => {
+      if (!d) return '—';
+      
+      const date = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const day = date.getDate();
+      const month = date.toLocaleDateString('en-GB', { month: 'long' });
+      const year = date.getFullYear();
+      
+      // Add ordinal suffix to day
+      const getOrdinalSuffix = (day) => {
+        if (day >= 11 && day <= 13) return 'th';
+        switch (day % 10) {
+          case 1: return 'st';
+          case 2: return 'nd';
+          case 3: return 'rd';
+          default: return 'th';
+        }
+      };
+      
+      return `${day}${getOrdinalSuffix(day)} ${month} ${year}`;
+    };
+
+    // Input elements
+    const $principal = document.getElementById('principal');
+    const $rate = document.getElementById('rate');
+    const $days = document.getElementById('days');
+    const $valueDate = document.getElementById('valueDate');
+
+    // Output elements
+    const $gross = document.getElementById('grossInterest');
+    const $wht = document.getElementById('wht');
+    const $net = document.getElementById('netInterest');
+    const $matDate = document.getElementById('maturityDate');
+    const $matValue = document.getElementById('maturityValue');
+
+    // Set default value date to today
+    const todayISO = new Date().toISOString().slice(0, 10);
+    $valueDate.value = todayISO;
+
+    // Formatting is now handled inline in the blur event listener
+
+    // Enhanced calculation function with validation and animations
+    function recalc() {
+      const principal = parseFloat($principal.value.replace(/[^\d]/g, '') || 0);
+      const ratePct = parseFloat($rate.value || 0);
+      const rate = ratePct / 100;
+      const days = parseInt($days.value || 0, 10);
+      const valueDate = new Date($valueDate.value || todayISO);
+
+      // Enhanced validation
+      if (principal <= 0 || ratePct <= 0 || days <= 0 || isNaN(principal) || isNaN(ratePct) || isNaN(days) || !$valueDate.value) {
+        // Show placeholder values
+        $gross.textContent = '—';
+        $wht.textContent = '—';
+        $net.textContent = '—';
+        $matDate.textContent = '—';
+        $matValue.textContent = '—';
+        return;
+      }
+
+      // Calculate values
+      const gross = (days / 365) * rate * principal;
+      const wht = 0.10 * gross;
+      const net = gross - wht;
+      
+      // Calculate maturity date more safely
+      const maturityDate = new Date(valueDate);
+      maturityDate.setDate(maturityDate.getDate() + days);
+      
+      const maturityValue = principal + net;
+
+      // Animate value updates
+      animateValueUpdate($gross, fmt(gross));
+      animateValueUpdate($wht, fmt(wht));
+      animateValueUpdate($net, fmt(net));
+      animateValueUpdate($matDate, fmtDate(maturityDate));
+      animateValueUpdate($matValue, fmt(maturityValue));
+
+      // Add success animation to the results card
+      const resultsCard = $gross.closest('.card');
+      resultsCard.classList.add('success-animation');
+      setTimeout(() => resultsCard.classList.remove('success-animation'), 300);
+    }
+
+    // Smooth value update animation
+    function animateValueUpdate(element, newValue) {
+      if (element.textContent !== newValue) {
+        element.style.opacity = '0.6';
+        element.style.transform = 'scale(0.95)';
+        
+        setTimeout(() => {
+          element.textContent = newValue;
+          element.style.opacity = '1';
+          element.style.transform = 'scale(1)';
+        }, 150);
+      }
+    }
+
+    // Remove unused debounced function since we're using smoothRecalc
+
+    // Add focus effects for better UX
+    document.querySelectorAll('input').forEach(input => {
+      input.addEventListener('focus', function() {
+        this.parentElement.classList.add('focused');
+      });
+      
+      input.addEventListener('blur', function() {
+        this.parentElement.classList.remove('focused');
+      });
+    });
+
+    // Add keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+      if (e.ctrlKey || e.metaKey) {
+        switch(e.key) {
+          case 'r':
+            e.preventDefault();
+            // Reset to defaults
+            $principal.value = '1000000';
+            $rate.value = '17';
+            $days.value = '30';
+            $valueDate.value = todayISO;
+            recalc();
+            break;
+        }
+      }
+      
+      // Handle Enter key for navigation (without Ctrl)
+      if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
+        const inputs = [$principal, $rate, $days, $valueDate];
+        const currentIndex = inputs.indexOf(document.activeElement);
+        if (currentIndex < inputs.length - 1) {
+          e.preventDefault();
+          inputs[currentIndex + 1].focus();
+        }
+      }
+    });
+
+    // Initialize calculations
+    recalc();
+
+    // Loading state management functions (available for future use)
+    function showLoading() {
+      document.body.classList.add('loading');
+    }
+
+    function hideLoading() {
+      document.body.classList.remove('loading');
+    }
+
+    // Performance optimization: Use requestAnimationFrame for smooth updates
+    let animationFrame;
+    function smoothRecalc() {
+      if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+      }
+      animationFrame = requestAnimationFrame(recalc);
+    }
+
+    // Add event listeners with smooth performance
+    $principal.addEventListener('input', smoothRecalc);
+    $principal.addEventListener('blur', (e) => {
+      // Don't format on blur - let the user type freely
+      // Only trigger recalculation
+      smoothRecalc();
+    });
+    
+    $rate.addEventListener('input', smoothRecalc);
+    $rate.addEventListener('change', smoothRecalc);
+    
+    $days.addEventListener('input', smoothRecalc);
+    $days.addEventListener('change', smoothRecalc);
+    
+    $valueDate.addEventListener('change', smoothRecalc);
+  </script>
+</body>
+</html>
